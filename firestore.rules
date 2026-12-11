@@ -1,0 +1,12 @@
+rules_version = '2';
+// Firebase 콘솔 > Firestore Database > 규칙 탭에 붙여 넣으세요.
+// 아래 목록의 이메일을 가족의 구글 계정으로 바꾸세요. (이 파일에는 실제 이메일을 적지 마세요. 공개 저장소입니다.)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /fam/{doc} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email_verified
+        && request.auth.token.email in ['family1@gmail.com', 'family2@gmail.com'];
+    }
+  }
+}
