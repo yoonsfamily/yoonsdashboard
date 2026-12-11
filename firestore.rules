@@ -1,12 +1,17 @@
 rules_version = '2';
 // Firebase 콘솔 > Firestore Database > 규칙 탭에 붙여 넣으세요.
-// 아래 목록의 이메일을 가족의 구글 계정으로 바꾸세요. (이 파일에는 실제 이메일을 적지 마세요. 공개 저장소입니다.)
+// 이메일은 실제 가족 계정으로 바꾸세요. (공개 저장소이므로 이 파일에는 실제 이메일을 적지 마세요.)
+// 부모: 모두 읽고 수정 / 아이: 읽기 + 할 일·여행 준비물·등원 미션 체크만
 service cloud.firestore {
   match /databases/{database}/documents {
+    function email() { return request.auth.token.email; }
+    function ok() { return request.auth != null && request.auth.token.email_verified; }
+    function parent() { return ok() && email() in ['parent1@gmail.com', 'parent2@gmail.com']; }
+    function kid() { return ok() && email() in ['kid1@gmail.com']; }
     match /fam/{doc} {
-      allow read, write: if request.auth != null
-        && request.auth.token.email_verified
-        && request.auth.token.email in ['family1@gmail.com', 'family2@gmail.com'];
+      allow read: if parent() || kid();
+      allow write: if parent()
+        || (kid() && (doc.matches('ch-.*') || doc.matches('mis-.*') || doc == 'trip'));
     }
   }
 }
